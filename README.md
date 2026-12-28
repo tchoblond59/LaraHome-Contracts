@@ -42,7 +42,7 @@ Le paquet `larahome/contracts` est versionné sur GitHub. Déclarer ce dépôt V
 
 ```bash
 composer config repositories.larahome-contracts vcs https://github.com/tchoblond59/LaraHome-Contracts.git
-composer require 'larahome/contracts:^0.2'
+composer require 'larahome/contracts:^0.3'
 ```
 
 ## Découpler le matériel
@@ -61,3 +61,9 @@ Pour un relais, déclarer le type `relay`, un widget de même identifiant et de 
 - Les types persistés prennent la forme `éditeur/paquet:type`. L’hôte migre les anciennes valeurs en base avant de charger les équipements.
 
 Exécuter `composer install` puis `composer test` avec PHP 8.4 ou 8.5.
+
+## Interface Vue depuis la version 0.3
+
+`new WidgetDefinition('relay', 'Relais', 'switch', stateKey: 'on')` associe la clé locale du widget au composant `switch` du paquet et à la valeur principale `DeviceState::state['on']`. Sans clé explicite, l’hôte cherche `value`. Le tableau d’état complet reste accessible au composant. N’y exposer que des données destinées au navigateur. Le package PHP reste indépendant de Vue et de Laravel.
+
+Le [guide du SDK](https://github.com/tchoblond59/LaraHome/blob/master/docs/plugins.md) décrit le point d’entrée Composer et les pages Inertia.

@@ -43,7 +43,7 @@ final class DashboardTest extends TestCase
         };
 
         self::assertJsonStringEqualsJsonString(
-            '{"id":"level","name":"Level","component":"core.dimmer","capability":"dimmable"}',
+            '{"id":"level","name":"Level","component":"core.dimmer","capability":"dimmable","stateKey":null}',
             json_encode($plugin->widgets()[0]->definition(), JSON_THROW_ON_ERROR),
         );
     }

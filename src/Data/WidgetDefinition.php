@@ -15,8 +15,9 @@ final readonly class WidgetDefinition implements WidgetInterface
         public string $name,
         public string $component,
         public ?string $capability = null,
+        public ?string $stateKey = null,
     ) {
-        foreach ([$id, $name, $component, $capability] as $value) {
+        foreach ([$id, $name, $component, $capability, $stateKey] as $value) {
             if ($value !== null && trim($value) === '') {
                 throw new InvalidArgumentException('Widget fields must not be blank.');
             }
