@@ -42,11 +42,22 @@ Le paquet `larahome/contracts` est versionné sur GitHub. Déclarer ce dépôt V
 
 ```bash
 composer config repositories.larahome-contracts vcs https://github.com/tchoblond59/LaraHome-Contracts.git
-composer require 'larahome/contracts:^0.1'
+composer require 'larahome/contracts:^0.2'
 ```
 
 ## Découpler le matériel
 
-Un `StateReader` et un `CommandPublisher` sont liés à un seul équipement par l’application hôte. Le premier lit les observations et le second transmet une action validée. Un équipement peut donc utiliser des adaptateurs simulés en test. `HasDeviceAliases` associe des identifiants historiques aux types locaux sans imposer de réécriture en base. Les alias proviennent exclusivement du plugin installé.
+Un `StateReader` et un `CommandPublisher` sont liés à un seul équipement par l’application hôte. Le premier lit les observations et le second transmet une action validée. Un équipement peut donc utiliser des adaptateurs simulés en test.
 
 Pour un relais, déclarer le type `relay`, un widget de même identifiant et de composant `switch`, les actions `on` et `off` et un état booléen `on` éventuellement inconnu. La dernière observation est fournie dans `lastSeen`. Le serveur contrôle les droits, valide les paramètres et choisit entre simulation et exécution. Le plugin reste responsable des règles du matériel, par exemple la temporisation.
+
+## Extensions facultatives de la version 0.2
+
+- `BatchStateProvider` reçoit une liste d’identifiants et renvoie des données indexées par identifiant. Une collection vide est un résultat valide.
+- `SupportsPreview` décrit les changements simulés sans écriture ni envoi matériel.
+- `HasDeviceLifecycle` accompagne la création et la suppression d’un équipement dans la transaction de l’hôte. Ne pas déclencher de commande matérielle dans ces méthodes.
+- `ProvidesSettings` associe chaque type local à une route de réglages.
+- `ProvidesMessageHandlers` et `ProvidesScheduledTasks` déclarent les listeners entrants et les commandes périodiques. L’hôte les enregistre une seule fois.
+- Les types persistés prennent la forme `éditeur/paquet:type`. L’hôte migre les anciennes valeurs en base avant de charger les équipements.
+
+Exécuter `composer install` puis `composer test` avec PHP 8.4 ou 8.5.
