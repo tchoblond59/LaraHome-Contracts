@@ -18,3 +18,20 @@ Voir [le relais de test](tests/ContractsTest.php) pour une implémentation compl
 - CommandResult représente une étape de la commande. Conserver le même identifiant lors des mises à jour. Pending indique une attente, Sent un envoi, Confirmed une confirmation, Failed un échec et Timeout une expiration du délai.
 
 Le registre, le transport et le rendu des widgets relèvent de l’application et de ses intégrations.
+
+## Dashboard Vue et Inertia
+
+Les trois extensions sont facultatives. Voir [l’exemple de variateur](tests/DashboardTest.php).
+
+- Un plugin qui implémente `ProvidesWidgets` expose des widgets. Transmettre uniquement leur `definition()` au navigateur. Le couple plugin et identifiant local désigne un type de widget. Le registre Vue résout la clé `component` parmi les composants autorisés. La capacité facultative filtre les équipements compatibles.
+- Un équipement qui implémente `HasState` renvoie un instantané complet. Utiliser le même JSON pour le chargement Inertia et les mises à jour Echo. Les valeurs sont scalaires ou nulles. La disponibilité inconnue et la dernière observation inconnue valent `null`.
+- Un équipement qui implémente `ProvidesActions` renvoie des actions liées à cette instance. Seules leurs définitions sont destinées au navigateur. Les paramètres JSON sont typés strictement. Un paramètre facultatif peut être omis. Les bornes numériques sont inclusives.
+
+Après contrôle des droits et du plugin actif, le serveur sélectionne une action déclarée par son identifiant unique sur cet équipement. Il valide les paramètres avant tout envoi.
+
+```php
+$action->definition()->validate($input);
+$result = $action->execute($input);
+```
+
+Une entrée invalide déclenche `InvalidArgumentException`. Le serveur traduit cette erreur en réponse de validation. Le statut `Sent` ne modifie pas le dernier état observé.
