@@ -67,3 +67,15 @@ Exécuter `composer install` puis `composer test` avec PHP 8.4 ou 8.5.
 `new WidgetDefinition('relay', 'Relais', 'switch', stateKey: 'on')` associe la clé locale du widget au composant `switch` du paquet et à la valeur principale `DeviceState::state['on']`. Sans clé explicite, l’hôte cherche `value`. Le tableau d’état complet reste accessible au composant. N’y exposer que des données destinées au navigateur. Le package PHP reste indépendant de Vue et de Laravel.
 
 Le [guide du SDK](https://github.com/tchoblond59/LaraHome/blob/master/docs/plugins.md) décrit le point d’entrée Composer et les pages Inertia.
+
+## Observations et MQTT depuis la version 0.3.1
+
+Les événements du namespace `LaraHome\Contracts\Events` prennent l’identifiant entier positif du capteur dans LaraHome. Le producteur associe lui-même l’identité externe à cet identifiant.
+
+| Événement | Sémantique |
+| --- | --- |
+| `MotionDetected($sensorId)` | Impulsion répétable, par exemple un PIR |
+| `PresenceChanged($sensorId, $present)` | État maintenu jusqu’à sa mise à jour, y compris le départ |
+| `IlluminanceChanged($sensorId, $lux)` | Mesure en lux, finie et positive ou nulle |
+
+Un plugin implémentant `Plugins\ProvidesMqttSubscriptions` retourne avec `mqttSubscriptions()` un tableau de filtres associés à des classes `Mqtt\MessageHandler`. Le consommateur implémente `handle(string $topic, string $payload): void`. Valider les données et le capteur avant de publier une observation. Voir le [guide de l’hôte](https://github.com/tchoblond59/LaraHome/blob/master/docs/plugins.md#abonnements-mqtt).
