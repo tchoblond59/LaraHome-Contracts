@@ -42,7 +42,7 @@ Le paquet `larahome/contracts` est versionné sur GitHub. Déclarer ce dépôt V
 
 ```bash
 composer config repositories.larahome-contracts vcs https://github.com/tchoblond59/LaraHome-Contracts.git
-composer require 'larahome/contracts:^0.3'
+composer require 'larahome/contracts:^0.4'
 ```
 
 ## Découpler le matériel
@@ -79,3 +79,13 @@ Les événements du namespace `LaraHome\Contracts\Events` prennent l’identifia
 | `IlluminanceChanged($sensorId, $lux)` | Mesure en lux, finie et positive ou nulle |
 
 Un plugin implémentant `Plugins\ProvidesMqttSubscriptions` retourne avec `mqttSubscriptions()` un tableau de filtres associés à des classes `Mqtt\MessageHandler`. Le consommateur implémente `handle(string $topic, string $payload): void`. Valider les données et le capteur avant de publier une observation. Voir le [guide de l’hôte](https://github.com/tchoblond59/LaraHome/blob/master/docs/plugins.md#abonnements-mqtt).
+
+## Descriptions de trames depuis la version 0.4
+
+Le contrat facultatif `Plugins\ProvidesMessageDescriptions` expose
+`describeMessage(Messages\MessageFrame $frame): ?Messages\MessageDescription`.
+Le contexte immuable fournit node, child, command, type, ack, value et, si connus, deviceType et sensorName.
+Retourner null pour une trame inconnue. Produire du texte brut et une clé d’icône, sans entrée-sortie ni commande matérielle.
+
+`MessageMatch` classe les réponses par capteur associé (400), signature (300), type de périphérique (200), type générique (100). Le niveau natif (0) est réservé à LaraHome.
+`Severity` (Info, Warning, Error) est indépendante du classement. Le maximum de toutes les réponses reste visible.
